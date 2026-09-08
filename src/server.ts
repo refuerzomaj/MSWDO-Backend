@@ -326,24 +326,32 @@ app.post("/api/certifications", async (req, res) => {
               cert_socialcase_id,
               full_name,
               age,
+              civil_status,
               relationship,
               education,
               occupation,
               income
             )
-            VALUES ($1,$2,$3,$4,$5,$6,$7)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
             `,
             [
               socialcaseId,
               member.name.trim(),
+
               member.age !== undefined &&
               member.age !== null &&
               member.age !== ""
                 ? Number(member.age)
                 : null,
+
+              member.civilStatus?.trim() || null,
+
               member.relationship?.trim() || null,
+
               member.educationalAttainment?.trim() || null,
+
               member.occupation?.trim() || null,
+
               member.income !== undefined &&
               member.income !== null &&
               member.income !== ""
@@ -479,6 +487,7 @@ app.get("/api/certifications", async (req, res) => {
             id,
             full_name,
             age,
+            civil_status,
             relationship,
             education,
             occupation,
@@ -492,14 +501,22 @@ app.get("/api/certifications", async (req, res) => {
 
         familyMembers = familyResult.rows.map((member) => ({
           id: String(member.id),
+
           name: member.full_name || "",
+
           age:
             member.age !== null && member.age !== undefined
               ? Number(member.age)
               : 0,
+
+          civilStatus: member.civil_status || "",
+
           relationship: member.relationship || "",
+
           educationalAttainment: member.education || "",
+
           occupation: member.occupation || "",
+
           income:
             member.income !== null && member.income !== undefined
               ? Number(member.income)
@@ -756,6 +773,7 @@ app.get("/api/certifications/:personId", async (req, res) => {
           id,
           full_name,
           age,
+          civil_status,
           relationship,
           education,
           occupation,
@@ -769,14 +787,22 @@ app.get("/api/certifications/:personId", async (req, res) => {
 
       familyMembers = familyResult.rows.map((member) => ({
         id: String(member.id),
+
         name: member.full_name || "",
+
         age:
           member.age !== null && member.age !== undefined
             ? Number(member.age)
             : 0,
+
+        civilStatus: member.civil_status || "",
+
         relationship: member.relationship || "",
+
         educationalAttainment: member.education || "",
+
         occupation: member.occupation || "",
+
         income:
           member.income !== null && member.income !== undefined
             ? Number(member.income)
@@ -1115,24 +1141,32 @@ app.put("/api/certifications/:personId", async (req, res) => {
               cert_socialcase_id,
               full_name,
               age,
+              civil_status,
               relationship,
               education,
               occupation,
               income
             )
-            VALUES ($1,$2,$3,$4,$5,$6,$7)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
             `,
             [
               socialcaseId,
               member.name.trim(),
+
               member.age !== undefined &&
               member.age !== null &&
               member.age !== ""
                 ? Number(member.age)
                 : null,
+
+              member.civilStatus?.trim() || null,
+
               member.relationship?.trim() || null,
+
               member.educationalAttainment?.trim() || null,
+
               member.occupation?.trim() || null,
+
               member.income !== undefined &&
               member.income !== null &&
               member.income !== ""
