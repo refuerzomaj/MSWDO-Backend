@@ -63,6 +63,7 @@ app.post("/api/certifications", async (req, res) => {
       barangay,
       address,
       contactNo,
+      gender,
 
       // SOCIAL CASE STUDY
       dateOfBirth,
@@ -70,13 +71,16 @@ app.post("/api/certifications", async (req, res) => {
       occupation,
       educationalAttainment,
       targetInstitution,
+      medicalCondition,
 
       // FAMILY INCOME
       requestedDate,
 
       // INTER-AGENCY
       referredTo,
+      clinicalData: clinicalDataValue,
       reasonForReferral,
+      placeToRefer,
       servicesNeeded,
       referralRemarks,
 
@@ -154,9 +158,10 @@ app.post("/api/certifications", async (req, res) => {
         legal_status,
         barangay,
         complete_address,
-        phone_number
+        phone_number,
+        gender
       )
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
       RETURNING id
       `,
       [
@@ -169,6 +174,7 @@ app.post("/api/certifications", async (req, res) => {
         barangay?.trim() || null,
         address?.trim() || null,
         contactNo?.trim() || null,
+        gender?.trim() || null,
       ],
     );
 
@@ -224,7 +230,9 @@ app.post("/api/certifications", async (req, res) => {
 
       const clinicalData = JSON.stringify({
         referredTo: referredTo || "",
+        clinicalData: clinicalDataValue || "",
         reasonForReferral: reasonForReferral || "",
+        placeToRefer: placeToRefer || "",
         servicesNeeded: servicesNeeded || "",
         referralRemarks: referralRemarks || "",
       });
@@ -293,9 +301,10 @@ app.post("/api/certifications", async (req, res) => {
           birth_place,
           occupation,
           education,
-          target_institution
+          target_institution,
+          medical_condition
         )
-        VALUES ($1,$2,$3,$4,$5,$6)
+        VALUES ($1,$2,$3,$4,$5,$6,$7)
         RETURNING id
         `,
         [
@@ -305,6 +314,7 @@ app.post("/api/certifications", async (req, res) => {
           occupation.trim(),
           educationalAttainment.trim(),
           targetInstitution?.trim() || null,
+          medicalCondition?.trim() || null,
         ],
       );
 
@@ -355,8 +365,8 @@ app.post("/api/certifications", async (req, res) => {
               member.income !== undefined &&
               member.income !== null &&
               member.income !== ""
-                ? Number(member.income)
-                : 0,
+                ? String(member.income).trim()
+                : null,
             ],
           );
         }
@@ -418,6 +428,7 @@ app.get("/api/certifications", async (req, res) => {
         p.barangay,
         p.complete_address,
         p.phone_number,
+        p.gender,
 
         -- DATE CREATED
         p.created_at,
@@ -428,6 +439,7 @@ app.get("/api/certifications", async (req, res) => {
         sci.occupation AS socialcase_occupation,
         sci.education AS socialcase_education,
         sci.target_institution,
+        sci.medical_condition,
 
         iar.id AS interagency_id,
         iar.clinical_data,
@@ -519,8 +531,8 @@ app.get("/api/certifications", async (req, res) => {
 
           income:
             member.income !== null && member.income !== undefined
-              ? Number(member.income)
-              : 0,
+              ? String(member.income)
+              : "",
         }));
       }
 
@@ -529,7 +541,9 @@ app.get("/api/certifications", async (req, res) => {
       // ==================================================
 
       let referredTo = "";
+      let clinicalDataValue = "";
       let reasonForReferral = "";
+      let placeToRefer = "";
       let servicesNeeded = "";
       let referralRemarks = "";
 
@@ -538,7 +552,9 @@ app.get("/api/certifications", async (req, res) => {
           const parsed = JSON.parse(String(row.clinical_data));
 
           referredTo = parsed.referredTo || "";
+          clinicalDataValue = parsed.clinicalData || "";
           reasonForReferral = parsed.reasonForReferral || "";
+          placeToRefer = parsed.placeToRefer || "";
           servicesNeeded = parsed.servicesNeeded || "";
           referralRemarks = parsed.referralRemarks || "";
         } catch {
@@ -604,6 +620,8 @@ app.get("/api/certifications", async (req, res) => {
 
         age: row.age !== null ? Number(row.age) : 0,
 
+        gender: row.gender || "",
+
         barangay: row.barangay || "",
 
         address: row.complete_address || "",
@@ -623,6 +641,8 @@ app.get("/api/certifications", async (req, res) => {
         educationalAttainment: row.socialcase_education || "",
 
         targetInstitution: row.target_institution || "",
+
+        medicalCondition: row.medical_condition || "",
 
         // DATE CREATED
         date: certificateDate,
@@ -644,7 +664,9 @@ app.get("/api/certifications", async (req, res) => {
           : "",
 
         referredTo,
+        clinicalData: clinicalDataValue,
         reasonForReferral,
+        placeToRefer,
         servicesNeeded,
         referralRemarks,
 
@@ -696,6 +718,7 @@ app.get("/api/certifications/:personId", async (req, res) => {
         p.barangay,
         p.complete_address,
         p.phone_number,
+        p.gender,
 
         -- DATE CREATED
         p.created_at,
@@ -706,6 +729,7 @@ app.get("/api/certifications/:personId", async (req, res) => {
         sci.occupation AS socialcase_occupation,
         sci.education AS socialcase_education,
         sci.target_institution,
+        sci.medical_condition,
 
         iar.id AS interagency_id,
         iar.clinical_data,
@@ -805,8 +829,8 @@ app.get("/api/certifications/:personId", async (req, res) => {
 
         income:
           member.income !== null && member.income !== undefined
-            ? Number(member.income)
-            : 0,
+            ? String(member.income)
+            : "",
       }));
     }
 
@@ -815,7 +839,9 @@ app.get("/api/certifications/:personId", async (req, res) => {
     // ==================================================
 
     let referredTo = "";
+    let clinicalDataValue = "";
     let reasonForReferral = "";
+    let placeToRefer = "";
     let servicesNeeded = "";
     let referralRemarks = "";
 
@@ -824,7 +850,9 @@ app.get("/api/certifications/:personId", async (req, res) => {
         const parsed = JSON.parse(String(row.clinical_data));
 
         referredTo = parsed.referredTo || "";
+        clinicalDataValue = parsed.clinicalData || "";
         reasonForReferral = parsed.reasonForReferral || "";
+        placeToRefer = parsed.placeToRefer || "";
         servicesNeeded = parsed.servicesNeeded || "";
         referralRemarks = parsed.referralRemarks || "";
       } catch {
@@ -879,6 +907,8 @@ app.get("/api/certifications/:personId", async (req, res) => {
 
       age: row.age !== null ? Number(row.age) : 0,
 
+      gender: row.gender || "",
+
       barangay: row.barangay || "",
 
       address: row.complete_address || "",
@@ -898,6 +928,8 @@ app.get("/api/certifications/:personId", async (req, res) => {
       educationalAttainment: row.socialcase_education || "",
 
       targetInstitution: row.target_institution || "",
+
+      medicalCondition: row.medical_condition || "",
 
       // DATE CREATED
       date: certificateDate,
@@ -919,7 +951,9 @@ app.get("/api/certifications/:personId", async (req, res) => {
         : "",
 
       referredTo,
+      clinicalData: clinicalDataValue,
       reasonForReferral,
+      placeToRefer,
       servicesNeeded,
       referralRemarks,
 
@@ -971,6 +1005,7 @@ app.put("/api/certifications/:personId", async (req, res) => {
       barangay,
       address,
       contactNo,
+      gender,
 
       // SOCIAL CASE
       dateOfBirth,
@@ -978,13 +1013,16 @@ app.put("/api/certifications/:personId", async (req, res) => {
       occupation,
       educationalAttainment,
       targetInstitution,
+      medicalCondition,
 
       // FAMILY INCOME
       requestedDate,
 
       // INTER-AGENCY
       referredTo,
+      clinicalData: clinicalDataValue,
       reasonForReferral,
+      placeToRefer,
       servicesNeeded,
       referralRemarks,
 
@@ -1023,8 +1061,9 @@ app.put("/api/certifications/:personId", async (req, res) => {
         legal_status = $6,
         barangay = $7,
         complete_address = $8,
-        phone_number = $9
-      WHERE id = $10
+        phone_number = $9,
+        gender = $10
+      WHERE id = $11
       RETURNING id
       `,
       [
@@ -1037,6 +1076,7 @@ app.put("/api/certifications/:personId", async (req, res) => {
         barangay?.trim() || null,
         address?.trim() || null,
         contactNo?.trim() || null,
+        gender?.trim() || null,
         personId,
       ],
     );
@@ -1076,9 +1116,10 @@ app.put("/api/certifications/:personId", async (req, res) => {
             birth_place,
             occupation,
             education,
-            target_institution
+            target_institution,
+            medical_condition
           )
-          VALUES ($1,$2,$3,$4,$5,$6)
+          VALUES ($1,$2,$3,$4,$5,$6,$7)
           RETURNING id
           `,
           [
@@ -1088,6 +1129,7 @@ app.put("/api/certifications/:personId", async (req, res) => {
             occupation?.trim() || null,
             educationalAttainment?.trim() || null,
             targetInstitution?.trim() || null,
+            medicalCondition?.trim() || null,
           ],
         );
 
@@ -1103,8 +1145,9 @@ app.put("/api/certifications/:personId", async (req, res) => {
             birth_place = $2,
             occupation = $3,
             education = $4,
-            target_institution = $5
-          WHERE id = $6
+            target_institution = $5,
+            medical_condition = $6
+          WHERE id = $7
           `,
           [
             dateOfBirth || null,
@@ -1112,6 +1155,7 @@ app.put("/api/certifications/:personId", async (req, res) => {
             occupation?.trim() || null,
             educationalAttainment?.trim() || null,
             targetInstitution?.trim() || null,
+            medicalCondition?.trim() || null,
             socialcaseId,
           ],
         );
@@ -1170,8 +1214,8 @@ app.put("/api/certifications/:personId", async (req, res) => {
               member.income !== undefined &&
               member.income !== null &&
               member.income !== ""
-                ? Number(member.income)
-                : 0,
+                ? String(member.income).trim()
+                : null,
             ],
           );
         }
@@ -1185,7 +1229,9 @@ app.put("/api/certifications/:personId", async (req, res) => {
     if (type === "Inter-Agency Referral Form") {
       const clinicalData = JSON.stringify({
         referredTo: referredTo || "",
+        clinicalData: clinicalDataValue || "",
         reasonForReferral: reasonForReferral || "",
+        placeToRefer: placeToRefer || "",
         servicesNeeded: servicesNeeded || "",
         referralRemarks: referralRemarks || "",
       });
